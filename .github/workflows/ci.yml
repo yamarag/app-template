@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # On main every commit gets its own group, so no run is canceled or replaced.
+  # On other branches a newer push cancels the older run.
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    uses: yamarag/shared-workflows/.github/workflows/web.yml@v1.0.0
+  rust:
+    uses: yamarag/shared-workflows/.github/workflows/rust.yml@v1.0.0
+  worker:        # Workers を使うアプリだけ（使わないアプリはこのジョブと relay/ を消す）
+    uses: yamarag/shared-workflows/.github/workflows/worker.yml@v1.0.0
+  supabase:      # Supabase を使うアプリだけ（使わないアプリはこのジョブと supabase/ を消す）
+    uses: yamarag/shared-workflows/.github/workflows/supabase.yml@v1.0.0
+  secrets:
+    uses: yamarag/shared-workflows/.github/workflows/secrets.yml@v1.0.0

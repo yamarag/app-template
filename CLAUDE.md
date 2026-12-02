@@ -12,6 +12,7 @@
 - Node.js・Bun・gitleaksのバージョンは `mise.toml` と `mise.lock` で管理する。勝手に上げない。上げるときは相談して `mise upgrade`
 - パッケージ管理はBun（`bun install`、`bun run <script>`、`bunx`）。ロックファイルは `bun.lock` だけ。npm・pnpm・yarnは使わない
 - テストは必ず `bun run test` で走らせる（1回だけなら `bun run test --run`）。`bun test` はBun内蔵の別のテストランナーが動くので使わない
+- CIは `.github/workflows/ci.yml` から shared-workflows の共通ワークフローを正確なバージョン（`@v1.0.0` など）で呼ぶ。`package.json` の `lint`・`typecheck`・`test`・`build`（Supabaseを使うなら `test:integration`）と、`relay/` の `typecheck`・`test` はCIが使うので、名前を変えたり消したりしない（呼ぶ側の約束は shared-workflows の README）
 
 ## git
 
@@ -19,6 +20,7 @@
 - GitHubのWeb画面での操作（ファイル編集、プルリクエストのマージボタン）はしない。Web画面での操作はアカウント本来のアドレスで記録され、公開リポジトリに残るため
 - mainへ直接コミットしない。mainへは、持ち主の「マージ依頼」を受けて、手元でプルリクエストのブランチをマージしてプッシュする（下の「プルリクエストとCodexのレビュー」）
 - コミットの前に、gitのフック（`.githooks/pre-commit`）がgitleaksでステージした変更に秘密情報がないか調べる。見つかったらコミットは止まる。`--no-verify` で飛ばさない。フックは `bun install` で `core.hooksPath` に登録され、すべてのworktreeで効く
+- gitleaksの誤検知を許すときは、該当行の `gitleaks:allow` か `.gitleaks.toml` の allowlist を使う。`.gitleaksignore`（コミットごとの指紋）は使わない。CIの `secrets` はマージコミットの差分も調べるので、手元でマージすると同じ行がマージコミットの指紋で再び見つかり、mainのCIが失敗するため
 
 ## プルリクエストとCodexのレビュー
 
