@@ -4,14 +4,14 @@
 
 いまは設計書、AIの自動レビュー（Codex）の準備（`AGENTS.md`、`CLAUDE.md` のプルリクエストの決まり、gitleaks のフック）、CI/CD共通リポジトリ（[shared-workflows](https://github.com/yamarag/shared-workflows)）`v1.0.0` を呼ぶ CI と、それを通すための最小の骨組みがある状態。残りの中身（React・shadcn/ui・DESIGN.md など）はゲーム管理アプリ（`game-collection`）の立ち上げで使ったものをもとに育てる。
 
-| 場所 | 中身 |
-| --- | --- |
-| `src/`、`index.html` | 画面（Vite＋TypeScript） |
-| `src-tauri/` | 最小の Tauri アプリ |
-| `relay/` | Cloudflare Workers の中継役（Bun のワークスペース） |
-| `supabase/`、`tests/integration/` | Supabase の表と pgTAP のテスト、手元の Supabase に向けた結合テスト |
-| `.github/workflows/ci.yml` | shared-workflows の `web`・`rust`・`worker`・`supabase`・`secrets` を呼ぶ |
-| `.github/dependabot.yml` | GitHub Actions（shared-workflows のバージョンを含む）を月1回更新する |
+| 場所                              | 中身                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| `src/`、`index.html`              | 画面（Vite＋TypeScript）                                                  |
+| `src-tauri/`                      | 最小の Tauri アプリ                                                       |
+| `relay/`                          | Cloudflare Workers の中継役（Bun のワークスペース）                       |
+| `supabase/`、`tests/integration/` | Supabase の表と pgTAP のテスト、手元の Supabase に向けた結合テスト        |
+| `.github/workflows/ci.yml`        | shared-workflows の `web`・`rust`・`worker`・`supabase`・`secrets` を呼ぶ |
+| `.github/dependabot.yml`          | GitHub Actions（shared-workflows のバージョンを含む）を月1回更新する      |
 
 ## 手元でのチェック
 
