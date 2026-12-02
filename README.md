@@ -4,4 +4,4 @@
 
 いまは設計書だけがある状態。中身はゲーム管理アプリ（`game-collection`）の立ち上げで使ったものをもとに育てる。
 
-- 設計書：[docs/design/2026-11-30-app-template-design.md](docs/design/2026-11-30-app-template-design.md)
+- 設計書：[docs/superpowers/specs/2026-11-30-app-template-design.md](docs/superpowers/specs/2026-11-30-app-template-design.md)
