@@ -1,0 +1,13 @@
+{
+  "name": "app-template",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest",
+    "prepare": "bash scripts/install-git-hooks.sh"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
