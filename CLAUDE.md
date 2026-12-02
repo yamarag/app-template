@@ -30,7 +30,7 @@
 
 ## worktree
 
-新しいworktreeを作ったら、最初に `scripts/setup-worktree.sh` を実行する。メインのworktreeから `.env.local` と `relay/.dev.vars` を（なければ）コピーし、`mise trust`、`mise install`、`bun install` を行う。
+新しいworktreeを作ったら、最初に `scripts/setup-worktree.sh` を実行する。メインのworktreeから `.env.local` と `relay/.dev.vars` を（なければ）コピーし、`mise trust`、`mise install`、`mise exec -- bun install` を行う。
 
 ## Supabase
 
@@ -91,7 +91,7 @@ Codexは `CLAUDE.md` ではなく `AGENTS.md` を読む。`AGENTS.md` はレビ�
 
 ## `.claude/` のフック
 
-`.claude/settings.json` に登録したフック（TypeScript、Bunで実行）が次を行う。
+`.claude/settings.json` に登録したフック（TypeScript。mise の Bun で実行するので、PATH に bun がなくても動く）が次を行う。
 
 - `guard.ts`（編集・実行の前）：次を止める
   - `.env.local`、`.env.*.local`、`.dev.vars` の編集。接続情報は人が管理する
