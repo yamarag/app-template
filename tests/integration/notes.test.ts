@@ -23,6 +23,7 @@ const anon = createClient(status.API_URL, status.PUBLISHABLE_KEY, options);
 const email = `owner-${randomUUID()}@example.test`;
 const password = randomUUID();
 let ownerId = "";
+let noteId = "";
 
 beforeAll(async () => {
   const { data, error } = await admin.auth.admin.createUser({
@@ -34,9 +35,16 @@ beforeAll(async () => {
   ownerId = data.user.id;
   const signIn = await owner.auth.signInWithPassword({ email, password });
   if (signIn.error) throw signIn.error;
-  const insert = await owner.from("notes").insert({ body: "secret note" });
+  const insert = await owner
+    .from("notes")
+    .insert({ body: "secret note" })
+    .select("id")
+    .single();
   if (insert.error) throw insert.error;
+  noteId = insert.data.id;
 });
+
+// 失敗しても本文がテストの出力に出ないよう、本文は取らずに id と件数だけを比べる
 
 // 手元のDBにテスト用のユーザーを残さない（notes は外部キーの cascade で消える）
 afterAll(async () => {
@@ -44,13 +52,15 @@ afterAll(async () => {
 });
 
 test("持ち主には自分の note が見える", async () => {
-  const { data, error } = await owner.from("notes").select("body");
+  const { data, error } = await owner.from("notes").select("id");
   expect(error).toBeNull();
-  expect(data).toEqual([{ body: "secret note" }]);
+  expect(data?.map((note) => note.id)).toEqual([noteId]);
 });
 
 test("ログインしていない利用者には note が見えない", async () => {
-  const { data, error } = await anon.from("notes").select("body");
+  const { count, error } = await anon
+    .from("notes")
+    .select("id", { count: "exact", head: true });
   expect(error).toBeNull();
-  expect(data).toEqual([]);
+  expect(count).toBe(0);
 });
