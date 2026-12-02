@@ -1,25 +1,54 @@
 # AIエージェント向けの案内
 
+画面はVite＋React（Tailwind、shadcn/ui）、デスクトップはTauri v2（`src-tauri/`）、中継役はCloudflare Workers（`relay/`）、データはSupabase（`supabase/`）。使わないものは消してよい（消すものは `README.md` の「雛形から作った後にやること」）。
+
 公開リポジトリなので、接続情報や秘密情報は入れない。持ち主のパスワードを代わりに入力しない。
 
 ## 先に読むもの
 
 - 設計書：`docs/superpowers/specs/`。実装計画：`docs/superpowers/plans/`。中身の正本は設計書
+- 画面を作るときは `DESIGN.md` も読む
 - 設計書にない判断は、勝手に進めず、人に相談してから決める
 
 ## ツールとテスト
 
-- Node.js・Bun・gitleaksのバージョンは `mise.toml` と `mise.lock` で管理する。勝手に上げない。上げるときは相談して `mise upgrade`
+- Node.js・Bun・Rust・Supabase CLI・gitleaksのバージョンは `mise.toml` と `mise.lock` で管理する。勝手に上げない。上げるときは相談して `mise upgrade`
 - パッケージ管理はBun（`bun install`、`bun run <script>`、`bunx`）。ロックファイルは `bun.lock` だけ。npm・pnpm・yarnは使わない
+- 先にテストを書き、落ちるのを確かめてから実装する
 - テストは必ず `bun run test` で走らせる（1回だけなら `bun run test --run`）。`bun test` はBun内蔵の別のテストランナーが動くので使わない
 - CIは `.github/workflows/ci.yml` から shared-workflows の共通ワークフローを正確なバージョン（`@v1.0.0` など）で呼ぶ。`package.json` の `lint`・`typecheck`・`test`・`build`（Supabaseを使うなら `test:integration`）と、`relay/` の `typecheck`・`test` はCIが使うので、名前を変えたり消したりしない（呼ぶ側の約束は shared-workflows の README）
+
+| 種類                         | コマンド                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 単体（画面・スクリプト）     | `bun run test --run`                                                                                                            |
+| 結合（手元のSupabaseに接続） | `bun run test:integration`                                                                                                      |
+| データベース（pgTAP）        | `supabase test db`                                                                                                              |
+| 中継役                       | `bun run --cwd relay test --run`                                                                                                |
+| Rust                         | `cargo test --manifest-path src-tauri/Cargo.toml`（先に `bun run build` で `dist/` を作る）。`cargo clippy`・`cargo fmt` も通す |
+
+ほかに `bun run lint`、`bun run typecheck`、`bun run format` がある。
+
+## worktree
+
+新しいworktreeを作ったら、最初に `scripts/setup-worktree.sh` を実行する。メインのworktreeから `.env.local` と `relay/.dev.vars` を（なければ）コピーし、`mise trust`、`mise install`、`bun install` を行う。
+
+## Supabase
+
+- 手元のSupabaseは、メインのチェックアウトで起動したものを、すべてのworktreeで共有する（コンテナは `supabase/config.jsonc` の `project_id` ごと）。worktreeごとに起動しない
+- 注意：共有しているので、どのworktreeから `supabase db reset` やマイグレーションを実行しても、すべてのworktreeのスキーマが変わる
+- 設定ファイルはSupabase CLI 3.5.0の `supabase/config.jsonc`（`config.toml` ではない）
+
+## 秘密情報
+
+- 秘密情報はコミットしない。`.env.local`、`.env.*.local`、`.dev.vars` は `.gitignore` に入れてある。見本は `.env.example`
+- 画面側（`VITE_` で始まる変数）に置いてよいのは `VITE_SUPABASE_URL` と `VITE_SUPABASE_PUBLISHABLE_KEY` だけ。`SUPABASE_SECRET_KEY` などの秘密キーは画面側に入れない
 
 ## git
 
 - コミットの前に `git config user.email` が公開用アドレス（`4836069+yamarag@users.noreply.github.com`）であることを確かめる。違えば直す
 - GitHubのWeb画面での操作（ファイル編集、プルリクエストのマージボタン）はしない。Web画面での操作はアカウント本来のアドレスで記録され、公開リポジトリに残るため
 - mainへ直接コミットしない。mainへは、持ち主の「マージ依頼」を受けて、手元でプルリクエストのブランチをマージしてプッシュする（下の「プルリクエストとCodexのレビュー」）
-- コミットの前に、gitのフック（`.githooks/pre-commit`）がgitleaksでステージした変更に秘密情報がないか調べる。見つかったらコミットは止まる。`--no-verify` で飛ばさない。フックは `bun install` で `core.hooksPath` に登録され、すべてのworktreeで効く
+- コミットの前に、gitのフック（`.githooks/pre-commit`）がgitleaksでステージした変更に秘密情報がないか調べる。見つかったらコミットは止まる。`--no-verify` で飛ばさない。フックは `bun install`（または `scripts/setup-worktree.sh`）で `core.hooksPath` に登録され、すべてのworktreeで効く
 - gitleaksの誤検知を許すときは、該当行の `gitleaks:allow` か `.gitleaks.toml` の allowlist を使う。`.gitleaksignore`（コミットごとの指紋）は使わない。CIの `secrets` はマージコミットの差分も調べるので、手元でマージすると同じ行がマージコミットの指紋で再び見つかり、mainのCIが失敗するため
 
 ## プルリクエストとCodexのレビュー
@@ -31,7 +60,7 @@
 - マージ依頼
   - CIが通り、Codexの指摘への対応が済んだら、持ち主がマージしてよいかを判断し、このリポジトリのセッションに「マージして」と依頼する
   - 依頼を受けたら、`git config user.email` が公開用アドレスであることを確かめてから、手元で main にマージ（`git merge --no-ff <ブランチ>`）してプッシュする。プルリクエストの中身が main に入ると、GitHubがそのプルリクエストを自動で「マージ済み」にする
-  - プルリクエストが「マージ済み」になったのを確かめたら、リモートの作業ブランチを消す（`git push origin --delete <ブランチ>`）。リポジトリの「Automatically delete head branches」はオンだが、手元でマージした場合に効くかは確かめられていないため。すでに消えていてエラーになったときはそのままでよい
+  - プッシュしてプルリクエストが「マージ済み」になったのを確かめたら、リモートの作業ブランチが残っていれば消す。リポジトリの「Automatically delete head branches」は手元でマージした場合も効くので、ふつうはすでに消えている。エラーを出さないよう、残っているときだけ消す：`if git ls-remote --exit-code --heads origin <ブランチ> >/dev/null; then git push origin --delete <ブランチ>; fi`。すでに消えていたことは、持ち主に報告しない
   - 依頼がないうちはマージしない。CIが通った、レビューが済んだ、などを理由に自分の判断でマージしない
 - 手元のCodex CLIでmainとの差分をレビューする（`codex review --base main`）。計画が複数のフェーズに分かれているときはフェーズの区切りで、どの計画でもClaudeの最終レビューの前に1回行う（最終レビューの後には入れない）。実装計画にも、この手順を入れる
   - 指摘は1件ずつ、直すかどうかを判断する
@@ -48,3 +77,24 @@ Codexは `CLAUDE.md` ではなく `AGENTS.md` を読む。`AGENTS.md` はレビ�
 
 - アプリごとの観点は、`AGENTS.md` の共通の観点の後に「次も重大な問題（P1）として扱う」として足す
 - 観点に書くのは、見逃すと重大になるもの（秘密情報の漏れ、アクセス制御の穴など）だけ。書き方・型・テストの失敗（CIが止める）、`bun run test` のような作業の決まり（このファイルの役目）、設計書どおりかの確認（`/code-review` の役目）は入れない
+
+## CI の結果
+
+- プッシュしたら、そのプッシュで動いた CI が終わるのを待って結果を見る
+- 失敗していたら、ログから原因を調べて直し、もう一度プッシュして通るまで続ける。失敗を伝えるだけで終わらせたり、失敗したまま次の作業に進んだりしない
+- GitHub 側の障害や、持ち主の設定が要るものなど、自分では直せない原因のときは、そう伝えて判断を仰ぐ
+
+## 頼まれたこと以外に必要なことが見つかったとき
+
+- それがないと今のプルリクエストが完成しない（目的を果たせない、CI が通らない など）なら、そのプルリクエストに含める
+- そうでないもの（新しく考える必要が出てきたこと、別の改善、後回しにする不具合など）は含めず、このリポジトリのイシューに上げて、持ち主にイシューを作ったことを伝える
+
+## `.claude/` のフック
+
+`.claude/settings.json` に登録したフック（TypeScript、Bunで実行）が次を行う。
+
+- `guard.ts`（編集・実行の前）：次を止める
+  - `.env.local`、`.env.*.local`、`.dev.vars` の編集。接続情報は人が管理する
+  - `bun.lock`、`mise.lock` の編集。ロックファイルはBunとmiseのコマンドで更新する
+  - `bun test` の実行。`bun run test` を使う
+- `format.ts`（編集・書き込みの後）：`.ts`、`.tsx`、`.css`、`.json`、`.md` のファイルをPrettierで整える。失敗しても止まらない
