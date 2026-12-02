@@ -54,9 +54,11 @@
 | `AGENTS.md` | Codex（自動レビュー）が読むレビューの観点（`## Code Review Rules`）。全アプリ共通の観点だけを入れ、アプリごとの観点は各アプリで足す。作業の決まりは `CLAUDE.md` を指す |
 | `DESIGN.md` | デザインの決まり。明るく今時風、shadcn/ui、書体（Zen Maru Gothic）、角の丸み、色の使い方、操作で配置をずらさないこと、ライト／ダーク対応、frontend-designスキルの方針に沿うこと |
 | `.claude/` | Claude Codeの設定とフック。秘密情報を入れるファイルとロックファイルの直接編集を止める、`bun test` の誤用を止める、編集後に書式を整える |
-| `.github/workflows/` | CI/CD共通リポジトリを呼び出す設定。使わない処理は消せばよい形にする |
-| `.gitignore`、`.env.example`、`mise.toml` | 秘密情報を入れる設定ファイルを無視する設定と、値が空の見本。`mise.toml` には Node.js・Bun・Rust・gitleaks などのバージョンを書く（各アプリで必要に応じて変える） |
-| `.githooks/` | コミットの前に gitleaks でステージした変更に秘密情報がないか調べる git のフック。`bun install` で `core.hooksPath` に登録する（`scripts/install-git-hooks.sh`） |
+| `.github/workflows/ci.yml` | CI/CD共通リポジトリ（`shared-workflows`）の正確なバージョンを呼ぶ設定。中身はその README の「呼び方」のまま（すべてのブランチへのプッシュと `workflow_dispatch` で動かし、`pull_request` では動かさない。main はコミットごとに別の回にする）。`worker`・`supabase` のジョブも入れておき、使わないアプリは消す（コメントで示す） |
+| `.github/dependabot.yml` | GitHub Actions だけを月1回更新する（`shared-workflows` と同じ中身）。呼んでいる `shared-workflows` のバージョンの更新もここで来る |
+| 最小の骨組み | `shared-workflows` の README の「呼ぶ側の約束」を満たし、雛形自身の CI が通る最小の中身。`shared-workflows` の見本アプリ（`example/`）と同じ程度で、画面（Vite＋TypeScript、`src/`）、最小の Tauri アプリ（`src-tauri/`）、Cloudflare Workers の中継役（`relay/`。Bun のワークスペース）、Supabase（`supabase/` の表1つと pgTAP のテスト、`tests/integration/` の結合テスト）。`package.json` に `lint`・`typecheck`・`test`・`build`・`test:integration` を置く |
+| `.gitignore`、`.env.example`、`mise.toml` | 秘密情報を入れる設定ファイルを無視する設定と、値が空の見本。`mise.toml` には Node.js・Bun・Rust・Supabase CLI・gitleaks などのバージョンを書く（各アプリで必要に応じて変える）。Rust には `components = "rustfmt,clippy"` を付ける（共通の `rust.yml` が使うため） |
+| `.githooks/` | コミットの前に gitleaks でステージした変更に秘密情報がないか調べる git のフック。`bun install` で `core.hooksPath` に登録する（`scripts/install-git-hooks.sh`）。誤検知は、該当行の `gitleaks:allow` か `.gitleaks.toml` の allowlist で許す。`.gitleaksignore` は使わない（`shared-workflows` の約束。手元でマージするとマージコミットの指紋で再び見つかるため） |
 | `scripts/` | 新しいworktreeに設定ファイルを用意し、`mise trust`・`mise install`・`bun install` を行う準備スクリプトなど |
 | `docs/superpowers/specs/`、`docs/superpowers/plans/` | 設計書と実装計画の置き場所（superpowersスキルの標準の場所） |
 | `README.md` | アプリの説明と、手元で動かす手順の見本。雛形から作った後にやることの一覧（自動レビューの対象にリポジトリを加えることを含む） |
@@ -69,11 +71,16 @@
 - 例外として、AIの自動レビュー（Codex）の準備（`AGENTS.md`、`CLAUDE.md` のプルリクエストの決まり、gitleaks のフックと、それを動かしテストするための `mise.toml`・`package.json`）は、ゲーム管理アプリで動いたのを確かめてから、雛形の残りより先に入れた（2026-12-02）
 - ゲーム管理アプリで使いながら良くなった点（CLAUDE.mdの指示、DESIGN.mdの決まり、フックなど）を、区切りのよいところで雛形に戻す
 - アプリ固有の内容は雛形に入れない
+- `shared-workflows` `v1.0.0` を呼ぶ CI と、それを通すための最小の骨組みを入れた（2026-12-02）。React・shadcn/ui・DESIGN.md・Claude Code のフックなどは、この後ゲーム管理アプリから戻す
 - 雛形とアプリの食い違いは、仕組みでは見張らない。ゲーム管理アプリの段階の区切りで見比べて戻す（Claude の判断）
+
+## 決めたこと（2026-12-02）
+
+- 雛形には、CI が通る最小の骨組みまで入れる（持ち主が選んだ）。設定や文書だけでは、共通のワークフローを呼ぶ雛形自身の CI が通らないため。ゲーム管理アプリ相当の骨組み（React＋shadcn/ui など）は、ゲーム管理アプリから戻すときに入れる
+- Supabase や Cloudflare Workers を使う部分は、全部入れておき、使わないアプリが消す形にする（持ち主の指定）。消すものは `README.md` の「雛形から作った後にやること」に書く
+- 新しいアプリを雛形から作ったときの GitHub の設定（プルリクエストを共同作業者だけに、作業ブランチの自動削除、Dependabot alerts）は、雛形の設定が引き継がれないので、アプリを作る側の手順で毎回行う（雛形には入れない）
 
 ## 実装時に相談して決めること
 
-- 設定や文書だけにするか、動く最小限のアプリ（Tauri＋React＋shadcn/uiの骨組み）まで入れるか
-- SupabaseやCloudflareを使わないアプリもあるので、使う部分をどう選べる形にするか
 - shadcn/uiの部品やテーマを雛形に入れるか、別の部品置き場から取り込む形にするか
 - コピー直後の初期設定（アプリ名やTauriの識別子の置き換え、更新ファイル用の署名鍵の作成、GitHubのSecretsの登録など）を、スクリプトにするか手順の一覧にするか。少なくとも手順の一覧は `README.md` に置く
