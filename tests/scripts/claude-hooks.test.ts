@@ -63,6 +63,20 @@ test.each([
   expect(runHook("guard", bash(command)).status).toBe(0);
 });
 
+test.each([`git commit -m "$(cat <<'EOF'\nfeat: x\n\nnever use ${phrase}\nEOF\n)"`])(
+  "コミットメッセージのヒアドキュメントの中だけなら通す: %j",
+  (command) => {
+    expect(runHook("guard", bash(command)).status).toBe(0);
+  },
+);
+
+test.each([`out="$(${phrase} 2>&1)"`, `echo "\`${phrase}\`"`])(
+  "二重引用符の中でもコマンド置換なら止める: %j",
+  (command) => {
+    expect(runHook("guard", bash(command)).status).toBe(2);
+  },
+);
+
 test.each([`echo ok && ${phrase}`, `cat > notes.md <<'EOF'\nhello\nEOF\n${phrase}`])(
   "引用符やヒアドキュメントの外にあれば止める: %j",
   (command) => {

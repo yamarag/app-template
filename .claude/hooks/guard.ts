@@ -15,7 +15,9 @@ const FILE_TOOLS = new Set(["Edit", "Write", "MultiEdit"]);
 function stripQuotedText(command: string): string {
   return command
     .replace(/(?<!<)(<<-?\s*(['"]?)(\w+)\2[^\n]*)\n[\s\S]*?\n\t*\3(?=\n|$)/g, "$1")
-    .replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, "");
+    .replace(/'[^']*'|"(?:\\.|[^"\\])*"/g, (segment) =>
+      segment.startsWith('"') && /\$\(|`/.test(segment) ? segment : "",
+    );
 }
 
 function block(reason: string): never {

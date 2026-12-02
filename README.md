@@ -56,8 +56,8 @@ bun run test:integration
 1. GitHub のリポジトリの設定（プルリクエストを共同作業者だけに、作業ブランチの自動削除、Dependabot alerts）を行う。雛形の設定は引き継がれないので、作るたびに行う
 2. `app-template` をアプリ名に置き換える：`package.json` の `name`、`relay/package.json` と `relay/wrangler.toml` の `name`、`src-tauri/Cargo.toml` の `name` と `[lib]` の `name`（`app_template_lib`。`src-tauri/src/main.rs` の呼び出しも）、`src-tauri/tauri.conf.json` の `productName`・`identifier`・画面のタイトル、`index.html` の `title`、`src/App.tsx` の見出し、`supabase/config.jsonc` の `project_id`。`src-tauri/Cargo.lock` は次の `cargo` の実行で直る
 3. 使わないものを消す
-   - Cloudflare Workers を使わない：`relay/`、`ci.yml` の `worker` ジョブ、`package.json` の `workspaces`、`scripts/setup-worktree.sh` の `relay/.dev.vars` の行と、`tests/scripts/setup-worktree.test.ts` でそれを確かめている行
-   - Supabase を使わない：`supabase/`、`tests/integration/`、`vitest.integration.config.ts`、`ci.yml` の `supabase` ジョブ、`package.json` の `test:integration` と `dependencies` の `@supabase/supabase-js`、`src/lib/env.ts`・`env.test.ts`・`supabase.ts`、`.env.example` の `VITE_SUPABASE_*`、`mise.toml` の `aqua:supabase/cli`（`mise.lock` の該当部分も）
+   - Cloudflare Workers を使わない：`relay/`、`ci.yml` の `worker` ジョブ、`package.json` の `workspaces`、`scripts/setup-worktree.sh` の `relay/.dev.vars` の行と、`tests/scripts/setup-worktree.test.ts` でそれを確かめている行、`CLAUDE.md` のテストの表の中継役の行
+   - Supabase を使わない：`supabase/`、`tests/integration/`、`vitest.integration.config.ts`、`ci.yml` の `supabase` ジョブ、`package.json` の `test:integration` と `dependencies` の `@supabase/supabase-js`、`src/lib/env.ts`・`env.test.ts`・`supabase.ts`、`.env.example` の `VITE_SUPABASE_*`、`mise.toml` の `aqua:supabase/cli`（`mise.lock` の該当部分も）、`CLAUDE.md` の「Supabase」の節・テストの表の Supabase の行（結合・データベース）・「秘密情報」の `VITE_SUPABASE_*` の行
 4. 他のアプリの手元の Supabase と同時に動かすなら、`supabase/config.jsonc` のポート（`5432x`）をずらす
 5. 手元でツールと依存を入れる。`bun install` は、コミットの前に gitleaks で秘密情報を調べる git のフック（`.githooks/pre-commit`）も登録する
 

@@ -8,7 +8,8 @@ export default function App() {
       <h1 className="text-2xl font-medium">app-template</h1>
       <p>自作アプリの雛形です。ここから画面を作ります。</p>
       <Button className="mt-4" onClick={() => setCount((c) => c + 1)}>
-        押した回数：<span className="tabular-nums">{count}</span>
+        押した回数：
+        <span className="inline-block min-w-[3ch] text-right tabular-nums">{count}</span>
       </Button>
     </main>
   );

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mise exec -- bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.ts\""
+            "command": "mise -C \"$CLAUDE_PROJECT_DIR\" exec -- bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.ts\""
           }
         ]
       }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mise exec -- bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.ts\""
+            "command": "mise -C \"$CLAUDE_PROJECT_DIR\" exec -- bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.ts\""
           }
         ]
       }
