@@ -96,5 +96,5 @@ Codexは `CLAUDE.md` ではなく `AGENTS.md` を読む。`AGENTS.md` はレビ�
 - `guard.ts`（編集・実行の前）：次を止める
   - `.env.local`、`.env.*.local`、`.dev.vars` の編集。接続情報は人が管理する
   - `bun.lock`、`mise.lock` の編集。ロックファイルはBunとmiseのコマンドで更新する
-  - `bun test` の実行。`bun run test` を使う
+  - `bun test` の実行。`bun run test` を使う（引用符の中やヒアドキュメントに書いただけのものは止めない）
 - `format.ts`（編集・書き込みの後）：`.ts`、`.tsx`、`.css`、`.json`、`.md` のファイルをPrettierで整える。失敗しても止まらない

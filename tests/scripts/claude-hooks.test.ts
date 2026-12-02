@@ -52,6 +52,24 @@ test("`bun test` は止め、`bun run test` は通す", () => {
   expect(runHook("guard", bash("bun run test")).status).toBe(0);
 });
 
+const phrase = "bun test";
+
+test.each([
+  `git log --grep='${phrase}'`,
+  `echo "${phrase}"`,
+  `git commit -m "docs: never use ${phrase}"`,
+  `cat > notes.md <<'EOF'\n${phrase} is not used\nEOF`,
+])("引用符やヒアドキュメントの中だけなら通す: %j", (command) => {
+  expect(runHook("guard", bash(command)).status).toBe(0);
+});
+
+test.each([`echo ok && ${phrase}`, `cat > notes.md <<'EOF'\nhello\nEOF\n${phrase}`])(
+  "引用符やヒアドキュメントの外にあれば止める: %j",
+  (command) => {
+    expect(runHook("guard", bash(command)).status).toBe(2);
+  },
+);
+
 test.each(["", "not json", "{}"])("壊れた入力（%j）では止めない", (input) => {
   expect(runHook("guard", input).status).toBe(0);
 });
