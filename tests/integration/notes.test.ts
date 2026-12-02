@@ -35,11 +35,7 @@ beforeAll(async () => {
   ownerId = data.user.id;
   const signIn = await owner.auth.signInWithPassword({ email, password });
   if (signIn.error) throw signIn.error;
-  const insert = await owner
-    .from("notes")
-    .insert({ body: "secret note" })
-    .select("id")
-    .single();
+  const insert = await owner.from("notes").insert({ body: "secret note" }).select("id").single();
   if (insert.error) throw insert.error;
   noteId = insert.data.id;
 });
@@ -58,9 +54,7 @@ test("持ち主には自分の note が見える", async () => {
 });
 
 test("ログインしていない利用者には note が見えない", async () => {
-  const { count, error } = await anon
-    .from("notes")
-    .select("id", { count: "exact", head: true });
+  const { count, error } = await anon.from("notes").select("id", { count: "exact", head: true });
   expect(error).toBeNull();
   expect(count).toBe(0);
 });

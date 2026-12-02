@@ -8,3 +8,4 @@ target
 .env*.local
 .claude/worktrees/
 .claude/settings.local.json
+.dev.vars
