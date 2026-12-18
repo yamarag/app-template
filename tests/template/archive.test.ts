@@ -77,3 +77,16 @@ test("進め方のファイルは取り出される", () => {
     expect(files).toContain(path);
   }
 });
+
+test("アプリの技術のファイルは取り出されない", () => {
+  const prefixes = ["src/", "src-tauri/", "relay/", "supabase/", "tests/integration/"];
+  expect(files.filter((f) => prefixes.some((p) => f.startsWith(p)))).toEqual([]);
+  for (const path of [
+    "index.html",
+    "components.json",
+    "vite.config.ts",
+    "vitest.integration.config.ts",
+  ]) {
+    expect(files).not.toContain(path);
+  }
+});
