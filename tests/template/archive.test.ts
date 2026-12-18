@@ -3,7 +3,7 @@
 // 取り出される中身に雛形だけのファイルが入らず、要るものが入ることを確かめる。
 // このフォルダは .gitattributes の export-ignore で新しいアプリには入らない。
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
@@ -14,8 +14,9 @@ function git(args: string[], env: NodeJS.ProcessEnv = process.env): string {
   return execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", env });
 }
 
-// 作業ツリーの今の状態（.gitignore の対象を除く）で `git archive` したときのファイルの一覧。
-// コミットしていない変更も見るため、一時的な index で tree を作る。本物の index は変えない。
+// 追跡しているファイル（ステージした新しいファイルを含む）の今の中身で `git archive` したときのファイルの一覧。
+// コミットしていない変更も見るため、本物の index の写しに `git add -u` して tree を作る。本物の index は変えない。
+// 追跡していないファイル（前の技術で作られて残ったものなど）はコミットされないので入れない。
 function archivedFiles(): string[] {
   const dir = mkdtempSync(join(tmpdir(), "archive-"));
   try {
@@ -24,7 +25,7 @@ function archivedFiles(): string[] {
     const realIndexPath = resolve(repoRoot, realIndex);
     if (existsSync(realIndexPath)) copyFileSync(realIndexPath, index);
     const env = { ...process.env, GIT_INDEX_FILE: index };
-    git(["add", "-A"], env);
+    git(["add", "-u"], env);
     const tree = git(["write-tree"], env).trim();
     const listing = execFileSync("bash", ["-c", `git archive ${tree} | tar -t`], {
       cwd: repoRoot,
@@ -37,6 +38,17 @@ function archivedFiles(): string[] {
 }
 
 const files = archivedFiles();
+
+// 前の技術で作られて残っているファイル（src-tauri/gen/ など）は、コミットされないので数えない
+test("追跡していないファイルは数えない", () => {
+  const leftover = join(repoRoot, `leftover-${process.pid}.tmp`);
+  writeFileSync(leftover, "x\n");
+  try {
+    expect(archivedFiles()).not.toContain(`leftover-${process.pid}.tmp`);
+  } finally {
+    rmSync(leftover, { force: true });
+  }
+});
 
 test("雛形だけのファイルは取り出されない", () => {
   for (const path of [
