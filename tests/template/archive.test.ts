@@ -26,18 +26,28 @@ function archivedFiles(): string[] {
     if (existsSync(realIndexPath)) copyFileSync(realIndexPath, index);
     const env = { ...process.env, GIT_INDEX_FILE: index };
     git(["add", "-u"], env);
-    const tree = git(["write-tree"], env).trim();
-    const listing = execFileSync("bash", ["-c", `git archive ${tree} | tar -t`], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    });
-    return listing.split("\n").filter((line) => line !== "" && !line.endsWith("/"));
+    return listArchive(git(["write-tree"], env).trim());
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
+// tree（またはコミット）を `git archive` したときのファイルの一覧。ディレクトリの行は含めない。
+function listArchive(treeish: string): string[] {
+  const listing = execFileSync("bash", ["-c", `set -o pipefail; git archive ${treeish} | tar -t`], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  return listing.split("\n").filter((line) => line !== "" && !line.endsWith("/"));
+}
+
 const files = archivedFiles();
+
+// `git archive` が失敗したら、一覧が空のまま「取り出されない」の確認が素通りしないよう、失敗にする
+test("git archive が失敗したら、一覧を返さず失敗する", () => {
+  expect(() => listArchive("no-such-tree")).toThrow();
+});
 
 // 前の技術で作られて残っているファイル（src-tauri/gen/ など）は、コミットされないので数えない
 test("追跡していないファイルは数えない", () => {
@@ -84,6 +94,18 @@ test("進め方のファイルは取り出される", () => {
     ".github/dependabot.yml",
     ".gitignore",
     ".env.example",
+    ".prettierrc",
+    ".prettierignore",
+    // 取り出した中身だけで bun install・lint・typecheck・test・build が動くのに要るもの
+    "package.json",
+    "bun.lock",
+    "mise.toml",
+    "mise.lock",
+    "tsconfig.json",
+    "eslint.config.js",
+    "vitest.config.ts",
+    "tests/scripts/claude-hooks.test.ts",
+    "tests/scripts/git-hooks.test.ts",
     "tests/scripts/setup-worktree.test.ts",
   ]) {
     expect(files).toContain(path);
