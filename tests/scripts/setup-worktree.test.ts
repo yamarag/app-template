@@ -68,12 +68,19 @@ afterEach(() => {
 
 test("メインのworktreeから .env.local をコピーする", () => {
   writeFileSync(join(main, ".env.local"), "A=1\n");
+  const r = run();
+  expect(r.status).toBe(0);
+  expect(readFileSync(join(wt, ".env.local"), "utf8")).toBe("A=1\n");
+});
+
+// 中継役（relay/）は雛形に入れない。足したアプリが、コピーする行とこのテストを足す
+test("relay/.dev.vars はコピーせず、案内も出さない", () => {
   mkdirSync(join(main, "relay"));
   writeFileSync(join(main, "relay/.dev.vars"), "B=2\n");
   const r = run();
   expect(r.status).toBe(0);
-  expect(readFileSync(join(wt, ".env.local"), "utf8")).toBe("A=1\n");
-  expect(readFileSync(join(wt, "relay/.dev.vars"), "utf8")).toBe("B=2\n");
+  expect(existsSync(join(wt, "relay/.dev.vars"))).toBe(false);
+  expect(r.stdout).not.toContain("relay");
 });
 
 test("worktreeに既にある .env.local は上書きしない", () => {
