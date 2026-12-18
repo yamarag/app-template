@@ -2,7 +2,7 @@
 
 自作アプリの雛形。新しいアプリは、GitHubの「Use this template」でこのリポジトリからコピーして作る。
 
-いまは設計書、AIの自動レビュー（Codex）の準備（`AGENTS.md`、`CLAUDE.md` のプルリクエストの決まり、gitleaks のフック）、CI/CD共通リポジトリ（[shared-workflows](https://github.com/yamarag/shared-workflows)）`v1.0.0` を呼ぶ CI、React・Tailwind CSS・shadcn/ui の画面の土台、デザインの決まり（`DESIGN.md`）、Claude Code のフック（`.claude/`）、worktree の準備スクリプトがある状態。中身はゲーム管理アプリ（`game-collection`）の立ち上げで使ったものをもとに育てている。
+いまは設計書、AIの自動レビュー（Codex）の準備（`AGENTS.md`、`CLAUDE.md` のプルリクエストの決まり、gitleaks のフック）、CI/CD共通リポジトリ（[shared-workflows](https://github.com/yamarag/shared-workflows)）`v1.0.1` を呼ぶ CI、React・Tailwind CSS・shadcn/ui の画面の土台、デザインの決まり（`DESIGN.md`）、Claude Code のフック（`.claude/`）、worktree の準備スクリプトがある状態。中身はゲーム管理アプリ（`game-collection`）の立ち上げで使ったものをもとに育てている。
 
 | 場所                              | 中身                                                                                                                    |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
