@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 新しいworktreeの準備。メインのworktreeから接続情報をコピーし、ツールと依存を入れる。
+# 新しいworktreeの準備。メインのworktreeから接続情報（.env.local）をコピーし、ツールと依存を入れる。
 # 既存のファイルは上書きしない。ツールが見つからなくても失敗にしない。
 set -euo pipefail
 
@@ -22,7 +22,7 @@ copy_if_missing() {
 }
 
 copy_if_missing ".env.local"
-copy_if_missing "relay/.dev.vars"
+# 中継役（relay/）を足したら、ここに copy_if_missing "relay/.dev.vars" を足す（README の「雛形から作った後にやること」）
 
 cd "$here"
 

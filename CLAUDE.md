@@ -1,6 +1,6 @@
 # AIエージェント向けの案内
 
-画面はVite＋React（Tailwind、shadcn/ui）、デスクトップはTauri v2（`src-tauri/`）、中継役はCloudflare Workers（`relay/`）、データはSupabase（`supabase/`）。使わないものは消してよい（消すものは `README.md` の「雛形から作った後にやること」）。
+画面の技術、Tauri、データの置き場所（Supabase など）、中継役（Cloudflare Workers など）は、このアプリの最初の設計で選んで足す。足したら、このファイル（この段落、テストの表、技術ごとの節）を直す。手順は `README.md` の「雛形から作った後にやること」。
 
 公開リポジトリなので、接続情報や秘密情報は入れない。持ち主のパスワードを代わりに入力しない。
 
@@ -12,36 +12,32 @@
 
 ## ツールとテスト
 
-- Node.js・Bun・Rust・Supabase CLI・gitleaksのバージョンは `mise.toml` と `mise.lock` で管理する。勝手に上げない。上げるときは相談して `mise upgrade`
+- Node.js・Bun・gitleaks（技術を足したら、その道具も。Rust、Supabase CLI など）のバージョンは `mise.toml` と `mise.lock` で管理する。勝手に上げない。上げるときは相談して `mise upgrade`
 - パッケージ管理はBun（`bun install`、`bun run <script>`、`bunx`）。ロックファイルは `bun.lock` だけ。npm・pnpm・yarnは使わない
 - 先にテストを書き、落ちるのを確かめてから実装する
 - テストは必ず `bun run test` で走らせる（1回だけなら `bun run test --run`）。`bun test` はBun内蔵の別のテストランナーが動くので使わない
-- CIは `.github/workflows/ci.yml` から shared-workflows の共通ワークフローを正確なバージョン（`@v1.0.0` など）で呼ぶ。`package.json` の `lint`・`typecheck`・`test`・`build`（Supabaseを使うなら `test:integration`）と、`relay/` の `typecheck`・`test` はCIが使うので、名前を変えたり消したりしない（呼ぶ側の約束は shared-workflows の README）
+- CIは `.github/workflows/ci.yml` から shared-workflows の共通ワークフローを正確なバージョン（`@v1.0.1` など）で呼ぶ。`package.json` の `lint`・`typecheck`・`test`・`build` はCIが使うので、名前を変えたり消したりしない。Supabase や中継役を足したら、そのジョブが使うスクリプト（`test:integration`、中継役のフォルダの `typecheck`・`test`）も同じ扱い（呼ぶ側の約束は shared-workflows の README）
 
-| 種類                         | コマンド                                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 単体（画面・スクリプト）     | `bun run test --run`                                                                                                            |
-| 結合（手元のSupabaseに接続） | `bun run test:integration`                                                                                                      |
-| データベース（pgTAP）        | `supabase test db`                                                                                                              |
-| 中継役                       | `bun run --cwd relay test --run`                                                                                                |
-| Rust                         | `cargo test --manifest-path src-tauri/Cargo.toml`（先に `bun run build` で `dist/` を作る）。`cargo clippy`・`cargo fmt` も通す |
+| 種類                                             | コマンド             |
+| ------------------------------------------------ | -------------------- |
+| 単体（フック・スクリプト。画面を足したら画面も） | `bun run test --run` |
+
+技術を足したら、その種類のテスト（結合、データベース、中継役、Rust など）の行を足す。書き方は game-collection の `CLAUDE.md` が見本。
 
 ほかに `bun run lint`、`bun run typecheck`、`bun run format` がある。
 
 ## worktree
 
-新しいworktreeを作ったら、最初に `scripts/setup-worktree.sh` を実行する。メインのworktreeから `.env.local` と `relay/.dev.vars` を（なければ）コピーし、`mise trust`、`mise install`、`mise exec -- bun install` を行う。
+新しいworktreeを作ったら、最初に `scripts/setup-worktree.sh` を実行する。メインのworktreeから `.env.local` を（なければ）コピーし、`mise trust`、`mise install`、`mise exec -- bun install` を行う。
 
-## Supabase
+## 技術を足したとき
 
-- 手元のSupabaseは、メインのチェックアウトで起動したものを、すべてのworktreeで共有する（コンテナは `supabase/config.jsonc` の `project_id` ごと）。worktreeごとに起動しない
-- 注意：共有しているので、どのworktreeから `supabase db reset` やマイグレーションを実行しても、すべてのworktreeのスキーマが変わる
-- 設定ファイルはSupabase CLI 3.5.0の `supabase/config.jsonc`（`config.toml` ではない）
+Supabase や中継役を足したら、game-collection の `CLAUDE.md` の「Supabase」「中継役（`relay/`）」の節を見本に、このファイルに節を足す（手元の Supabase を worktree で共有するか、設定ファイルの場所、中継役の秘密情報の置き場所 など）。
 
 ## 秘密情報
 
 - 秘密情報はコミットしない。`.env.local`、`.env.*.local`、`.dev.vars` は `.gitignore` に入れてある。見本は `.env.example`
-- 画面側（`VITE_` で始まる変数）に置いてよいのは `VITE_SUPABASE_URL` と `VITE_SUPABASE_PUBLISHABLE_KEY` だけ。`SUPABASE_SECRET_KEY` などの秘密キーは画面側に入れない
+- 画面側に出る変数（Vite なら `VITE_` で始まるもの）には、公開してよい値（Supabase の URL と公開用のキー など）だけを置く。秘密キーは画面側に入れない
 
 ## git
 

@@ -1,0 +1,9 @@
+# 雛形（app-template）だけのファイルを、git archive で取り出さないようにする。
+# 新しいアプリは `git archive` で取り出した中身から作るので、ここに書いたものは新しいアプリに入らない。
+# 雛形だけのファイルを足したら、ここと tests/template/archive.test.ts を直す。
+docs/superpowers/specs/*.md export-ignore
+docs/superpowers/plans/*.md export-ignore
+.github/README.md export-ignore
+.claude/rules/template.md export-ignore
+tests/template/ export-ignore
+.gitattributes export-ignore
