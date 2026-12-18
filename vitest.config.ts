@@ -10,6 +10,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["src/test/setup.ts"],
     // relay/ はそのフォルダの設定で、tests/integration/ は test:integration で走らせる
-    include: ["src/**/*.test.{ts,tsx}", "tests/scripts/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}", "tests/scripts/**/*.test.ts", "tests/template/**/*.test.ts"],
   },
 });

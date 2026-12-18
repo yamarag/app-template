@@ -1,0 +1,79 @@
+// @vitest-environment node
+// 雛形自身のテスト。新しいアプリは `git archive` で取り出した中身から作るので、
+// 取り出される中身に雛形だけのファイルが入らず、要るものが入ることを確かめる。
+// このフォルダは .gitattributes の export-ignore で新しいアプリには入らない。
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { expect, test } from "vitest";
+
+const repoRoot = resolve(import.meta.dirname, "../..");
+
+function git(args: string[], env: NodeJS.ProcessEnv = process.env): string {
+  return execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", env });
+}
+
+// 作業ツリーの今の状態（.gitignore の対象を除く）で `git archive` したときのファイルの一覧。
+// コミットしていない変更も見るため、一時的な index で tree を作る。本物の index は変えない。
+function archivedFiles(): string[] {
+  const dir = mkdtempSync(join(tmpdir(), "archive-"));
+  try {
+    const index = join(dir, "index");
+    const realIndex = git(["rev-parse", "--git-path", "index"]).trim();
+    const realIndexPath = resolve(repoRoot, realIndex);
+    if (existsSync(realIndexPath)) copyFileSync(realIndexPath, index);
+    const env = { ...process.env, GIT_INDEX_FILE: index };
+    git(["add", "-A"], env);
+    const tree = git(["write-tree"], env).trim();
+    const listing = execFileSync("bash", ["-c", `git archive ${tree} | tar -t`], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    });
+    return listing.split("\n").filter((line) => line !== "" && !line.endsWith("/"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const files = archivedFiles();
+
+test("雛形だけのファイルは取り出されない", () => {
+  for (const path of [
+    "docs/superpowers/specs/2026-11-30-app-template-design.md",
+    "docs/superpowers/plans/2026-12-18-process-only-template.md",
+    ".github/README.md",
+    ".gitattributes",
+    ".claude/rules/template.md",
+  ]) {
+    expect(files).not.toContain(path);
+  }
+  expect(files.filter((f) => f.startsWith("tests/template/"))).toEqual([]);
+});
+
+test("設計書と計画の置き場所は取り出される", () => {
+  expect(files).toContain("docs/superpowers/specs/.gitkeep");
+  expect(files).toContain("docs/superpowers/plans/.gitkeep");
+});
+
+test("進め方のファイルは取り出される", () => {
+  for (const path of [
+    "CLAUDE.md",
+    "AGENTS.md",
+    "DESIGN.md",
+    "README.md",
+    ".claude/settings.json",
+    ".claude/hooks/guard.ts",
+    ".claude/hooks/format.ts",
+    ".githooks/pre-commit",
+    "scripts/setup-worktree.sh",
+    "scripts/install-git-hooks.sh",
+    ".github/workflows/ci.yml",
+    ".github/dependabot.yml",
+    ".gitignore",
+    ".env.example",
+    "tests/scripts/setup-worktree.test.ts",
+  ]) {
+    expect(files).toContain(path);
+  }
+});
