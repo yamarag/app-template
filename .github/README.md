@@ -6,7 +6,7 @@
 
 ## 新しいアプリの作り方
 
-GitHub の「Use this template」は使わない。GitHub が雛形から作る最初のコミットに、アカウント本来のアドレスが入るため。代わりに、空の公開リポジトリに、この雛形の main の中身を手元から入れる。手順の正本は、まとめ役の手順（新しいアプリを作るとき）。
+GitHub の「Use this template」は使わない。GitHub が雛形から作る最初のコミットに、アカウント本来のアドレスが入るため。代わりに、持ち主が手元で、空の公開リポジトリに、この雛形の main の中身を次の手順で入れる。
 
 1. 空の公開リポジトリを作る（`gh repo create yamarag/<アプリ> --public`。`--template` は使わない）。GitHub の設定（プルリクエストを共同作業者だけに、作業ブランチの自動削除、Dependabot alerts）をそろえる
 2. clone して、`git config user.email` を公開用アドレス（`4836069+yamarag@users.noreply.github.com`）にする
