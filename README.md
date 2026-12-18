@@ -52,7 +52,7 @@ bun run build
 6. Tauri を足す
    - 一時フォルダで、公式の作り方（`bun create tauri-app`。画面は選んだ技術のテンプレート、パッケージ管理は Bun）で作る
    - `src/`・`src-tauri/`・`index.html`・画面の設定ファイル（`vite.config.ts`、画面用の `tsconfig` など）と、`package.json` の依存・スクリプトを取り込む。`package.json` のスクリプト名（`lint`・`typecheck`・`test`・`build`）は CI が使うので変えず、`build` を本物のビルドにする
-   - `tsconfig.json`・`eslint.config.js`・`vitest.config.ts` は、今の Node.js 用の設定（フックとテスト）を残して、画面用の設定を足す
+   - `tsconfig.json`・`eslint.config.js`・`vitest.config.ts` は、今の Node.js 用の設定（フックとテスト）を残して、画面用の設定を足す。`typecheck`（と `build` の中の型チェック）が画面のコードも調べるようにする（例：ルートの `tsconfig.json` から画面用と Node.js 用の設定を参照し、`tsc -b` で両方を調べる。game-collection が見本）。ESLint の対象（今は `**/*.ts`）と vitest の `include`（今は `tests/**/*.test.ts`）にも、画面のコード（`src/`、`.tsx`）を足す。足さないと、CI が通っても画面のコードが調べられない
    - `mise.toml` に Rust（`components = "rustfmt,clippy"`）を足し、`.github/workflows/ci.yml` の `rust` を有効にする（`tauri.conf.json` の `frontendDist` は `bun run build` の出力を指す）
    - `CLAUDE.md` の冒頭とテストの表（Rust）、この README の表とチェックを直す
 7. Supabase・中継役を足すとき：shared-workflows の README の「呼ぶ側の約束」に合わせ、game-collection（`supabase/`・`tests/integration/`・`relay/`、`CLAUDE.md` の「Supabase」「中継役」の節）を見本にする
