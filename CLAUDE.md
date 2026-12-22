@@ -16,7 +16,7 @@
 - パッケージ管理はBun（`bun install`、`bun run <script>`、`bunx`）。ロックファイルは `bun.lock` だけ。npm・pnpm・yarnは使わない
 - 先にテストを書き、落ちるのを確かめてから実装する
 - テストは必ず `bun run test` で走らせる（1回だけなら `bun run test --run`）。`bun test` はBun内蔵の別のテストランナーが動くので使わない
-- CIは `.github/workflows/ci.yml` から shared-workflows の共通ワークフローを正確なバージョン（`@v1.0.1` など）で呼ぶ。`package.json` の `lint`・`typecheck`・`test`・`build` はCIが使うので、名前を変えたり消したりしない。Supabase や中継役を足したら、そのジョブが使うスクリプト（`test:integration`、中継役のフォルダの `typecheck`・`test`）も同じ扱い（呼ぶ側の約束は shared-workflows の README）
+- CIは `.github/workflows/ci.yml` から shared-workflows の共通ワークフローを正確なバージョン（`@v1.1.1` など）で呼ぶ。`package.json` の `lint`・`typecheck`・`test`・`build` はCIが使うので、名前を変えたり消したりしない。Supabase や中継役を足したら、そのジョブが使うスクリプト（`test:integration`、中継役のフォルダの `typecheck`・`test`）も同じ扱い（呼ぶ側の約束は shared-workflows の README）
 
 | 種類                                             | コマンド             |
 | ------------------------------------------------ | -------------------- |
