@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   web:
-    uses: yamarag/shared-workflows/.github/workflows/web.yml@v1.1.1
+    uses: yamarag/shared-workflows/.github/workflows/web.yml@v1.2.0
   secrets:
     uses: yamarag/shared-workflows/.github/workflows/secrets.yml@v1.1.1
   # 次のジョブは、その技術を足したら有効にする。足すときに満たすことは、
